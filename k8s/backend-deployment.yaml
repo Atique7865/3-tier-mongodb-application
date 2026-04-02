@@ -1,0 +1,62 @@
+# k8s/backend-deployment.yaml
+# Deploy Node.js/Express backend — uses image pushed to Docker Hub
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: clickgame
+  labels:
+    app: backend
+    tier: application
+spec:
+  replicas: 2                 # Run 2 replicas for high availability
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+        tier: application
+    spec:
+      containers:
+        - name: backend
+          image: atique123/clickgame-backend:latest   # Docker Hub image
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          env:
+            - name: PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: clickgame-config
+                  key: PORT
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: clickgame-secret
+                  key: MONGO_URI
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"
+          # Readiness: only route traffic when the server is up
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+          # Liveness: restart if the server becomes unresponsive
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3

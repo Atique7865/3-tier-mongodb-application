@@ -1,0 +1,18 @@
+# k8s/mongodb-service.yaml
+# ClusterIP service — exposes MongoDB internally to other pods only
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-service
+  namespace: clickgame
+  labels:
+    app: mongodb
+    tier: database
+spec:
+  selector:
+    app: mongodb              # Routes traffic to pods with this label
+  ports:
+    - protocol: TCP
+      port: 27017             # Service port
+      targetPort: 27017       # Pod port
+  type: ClusterIP             # Not exposed outside the cluster

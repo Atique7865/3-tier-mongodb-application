@@ -1,0 +1,13 @@
+# k8s/configmap.yaml
+# Non-sensitive configuration shared across pods
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clickgame-config
+  namespace: clickgame
+data:
+  # Backend environment
+  PORT: "5000"
+  MONGO_URI: "mongodb://mongodb-service:27017/clickgame"
+  # Frontend build-time variable
+  REACT_APP_API_URL: "/api"
